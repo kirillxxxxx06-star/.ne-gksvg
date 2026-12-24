@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Приложение</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: sans-serif;
+            background-color: #121212;
+            color: #fff;
+            display: flex;
+            height: 100vh;
+        }
+        aside {
+            width: 240px;
+            background-color: #1e1e1e;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+        }
+        aside button {
+            background: none;
+            border: none;
+            color: #aaa;
+            text-align: left;
+            padding: 10px 0;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        aside button.active {
+            color: #fff;
+            font-weight: bold;
+        }
+        main {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        .page {
+            display: none;
+        }
+        .page.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <aside id="sidebar">
+        <button class="nav-btn active" data-target="home">Главная</button>
+        <button class="nav-btn" data-target="top">Топ 10</button>
+        <button class="nav-btn" data-target="history">История</button>
+        <button class="nav-btn" data-target="settings">Настройки</button>
+    </aside>
+
+    <main id="content">
+        <section id="home" class="page active">
+            <h1>Главная</h1>
+            <p>Контент главной страницы.</p>
+        </section>
+
+        <section id="top" class="page">
+            <h1>Топ 10</h1>
+            <p>Список лучших видео.</p>
+        </section>
+
+        <section id="history" class="page">
+            <h1>История</h1>
+            <p>История просмотров.</p>
+        </section>
+
+        <section id="settings" class="page">
+            <h1>Настройки</h1>
+            <p>Параметры приложения.</p>
+        </section>
+    </main>
+
+    <script>
+        const buttons = document.querySelectorAll('.nav-btn');
+        const pages = document.querySelectorAll('.page');
+
+        buttons.forEach(button => {
+            button.addEventListener('click', () => {
+                buttons.forEach(btn => btn.classList.remove('active'));
+                pages.forEach(page => page.classList.remove('active'));
+
+                button.classList.add('active');
+                const target = button.getAttribute('data-target');
+                document.getElementById(target).classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>
