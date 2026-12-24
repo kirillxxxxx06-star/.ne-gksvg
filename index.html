@@ -3,21 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>VANTA — видеохаб</title>
+  <title>UCORE — видеохаб</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #100b10;
-      --panel: rgba(27, 18, 26, 0.75);
-      --panel-strong: rgba(31, 21, 30, 0.95);
-      --text: #f7f1f5;
-      --muted: #a99ba6;
-      --line: rgba(255, 255, 255, 0.08);
-      --accent: #c63b58;
-      --accent-glow: rgba(198, 59, 88, 0.35);
-      --shadow: rgba(178, 32, 70, 0.25);
+      --bg: #0d0908;
+      --panel: rgba(30, 16, 13, 0.75);
+      --panel-strong: rgba(36, 19, 15, 0.95);
+      --text: #fff6f2;
+      --muted: #c2ada4;
+      --line: rgba(255, 100, 30, 0.12);
+      --accent: #ff5500;
+      --accent-glow: rgba(255, 85, 0, 0.35);
+      --shadow: rgba(255, 85, 0, 0.25);
+      --blur: 110px;
     }
 
     * {
@@ -35,9 +36,10 @@
       display: flex;
       flex-direction: column;
       padding-bottom: 120px;
+      transition: background-color 0.3s ease;
     }
 
-    /* Анимированный фон с шарами */
+    /* Анимированный фон (Liquid Glass) */
     .ambient {
       position: fixed;
       inset: 0;
@@ -45,6 +47,7 @@
       overflow: hidden;
       pointer-events: none;
       background: radial-gradient(circle at 50% 0%, #29111c, var(--bg));
+      transition: opacity 0.4s ease;
     }
 
     .orb {
@@ -54,12 +57,13 @@
       max-width: 600px;
       max-height: 600px;
       border-radius: 50%;
-      filter: blur(110px);
+      filter: blur(var(--blur));
       will-change: transform;
+      transition: filter 0.4s ease;
     }
 
-    .orb.one { background: rgba(180, 25, 60, 0.35); top: -10%; left: -10%; animation: drift1 20s ease-in-out infinite alternate; }
-    .orb.two { background: rgba(110, 20, 50, 0.3); bottom: -10%; right: -10%; animation: drift2 25s ease-in-out infinite alternate; }
+    .orb.one { background: rgba(200, 50, 20, 0.35); top: -10%; left: -10%; animation: drift1 20s ease-in-out infinite alternate; }
+    .orb.two { background: rgba(140, 30, 15, 0.3); bottom: -10%; right: -10%; animation: drift2 25s ease-in-out infinite alternate; }
 
     @keyframes drift1 { to { transform: translate(15vw, 15vh) scale(1.1); } }
     @keyframes drift2 { to { transform: translate(-15vw, -10vh) scale(1.15); } }
@@ -72,11 +76,13 @@
       justify-content: space-between;
       padding: 0 clamp(16px, 5vw, 60px);
       border-bottom: 1px solid var(--line);
-      background: rgba(16, 11, 16, 0.65);
+      background: rgba(13, 9, 8, 0.7);
       backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
       position: sticky;
       top: 0;
       z-index: 50;
+      transition: background 0.3s ease, backdrop-filter 0.3s ease;
     }
 
     .brand {
@@ -89,7 +95,7 @@
       width: 38px;
       height: 38px;
       border-radius: 12px;
-      background: linear-gradient(135deg, var(--accent), #76243c);
+      background: linear-gradient(135deg, var(--accent), #aa2200);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -105,7 +111,7 @@
 
     .search-box {
       flex: 1;
-      max-width: 500px;
+      max-width: 550px;
       margin: 0 20px;
       position: relative;
     }
@@ -145,24 +151,24 @@
       gap: 10px;
     }
 
-    .user-btn {
+    .icon-btn {
+      width: 42px;
       height: 42px;
-      padding: 0 18px;
       border-radius: 13px;
       border: 1px solid var(--line);
       background: rgba(255, 255, 255, 0.04);
       color: var(--text);
-      font-size: 12px;
-      font-weight: 500;
+      display: grid;
+      place-items: center;
       cursor: pointer;
       backdrop-filter: blur(10px);
-      transition: all 0.3s ease;
+      transition: all 0.2s ease;
     }
 
-    .user-btn:hover {
+    .icon-btn:hover {
       border-color: var(--accent);
       background: var(--accent);
-      box-shadow: 0 0 15px var(--accent-glow);
+      color: #fff;
     }
 
     main {
@@ -188,7 +194,7 @@
       box-shadow: 0 0 10px var(--accent);
     }
 
-    /* Секция плеера (активная) */
+    /* Секция плеера */
     #player-section {
       display: none;
       max-width: 1100px;
@@ -213,6 +219,7 @@
       background: #000;
       box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8), 0 0 30px var(--shadow);
       border: 1px solid var(--line);
+      transition: box-shadow 0.3s ease;
     }
 
     .player-wrap iframe, .player-wrap video {
@@ -267,7 +274,7 @@
     .thumb {
       width: 100%;
       aspect-ratio: 16 / 9;
-      background: #1a151b;
+      background: rgba(0,0,0,0.4);
       position: relative;
       overflow: hidden;
       display: flex;
@@ -280,13 +287,31 @@
       font-size: 24px;
       color: var(--text);
       opacity: 0.6;
-      transition: transform 0.3s ease;
+      transition: transform 0.3s ease, color 0.3s ease;
     }
 
     .card:hover .thumb::after {
       transform: scale(1.2);
       color: var(--accent);
       opacity: 1;
+    }
+
+    /* Место под статуэтку */
+    .statue-placeholder {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(0,0,0,0.6);
+      border: 1px solid rgba(255,255,255,0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      color: var(--muted);
+      z-index: 10;
     }
 
     .card-info {
@@ -340,19 +365,20 @@
       bottom: 24px;
       right: 24px;
       z-index: 100;
+      transition: transform 0.3s ease;
     }
 
     .yt-sphere {
       width: 60px;
       height: 60px;
       border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, #5a1122, #18050b);
+      background: radial-gradient(circle at 35% 35%, #881505, #1d0703);
       border: 1.5px solid var(--accent);
       box-shadow: 0 0 30px var(--shadow), inset 0 0 15px rgba(255,255,255,0.1);
       display: grid;
       place-items: center;
       cursor: pointer;
-      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
     }
 
     .yt-sphere svg {
@@ -363,6 +389,7 @@
 
     .yt-sphere:hover {
       transform: scale(1.1) rotate(10deg);
+      box-shadow: 0 0 45px var(--accent);
     }
 
     .yt-sphere:hover svg {
@@ -379,9 +406,10 @@
       border-top: 1px solid var(--accent);
       padding: 30px clamp(16px, 5vw, 60px);
       transform: translateY(100%);
-      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), background 0.3s ease, backdrop-filter 0.3s ease;
       z-index: 90;
       box-shadow: 0 -20px 50px rgba(0,0,0,0.8);
+      backdrop-filter: blur(25px);
     }
 
     .yt-drawer.open {
@@ -447,12 +475,148 @@
       display: inline-flex;
       align-items: center;
       gap: 10px;
-      transition: background 0.3s;
+      transition: background 0.3s, box-shadow 0.3s;
     }
 
     .yt-link-btn:hover {
       background: #cc0000;
       box-shadow: 0 0 20px rgba(255, 0, 0, 0.4);
+    }
+
+    /* Модалка настроек */
+    .settings-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 150;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .settings-modal.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .settings-card {
+      width: 100%;
+      max-width: 450px;
+      background: var(--panel-strong);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 25px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+    }
+
+    .settings-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .settings-list {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .setting-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .setting-info h4 {
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+
+    .setting-info p {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Тоггл для картошка-режима */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 54px;
+      height: 28px;
+    }
+
+    .switch input { opacity: 0; width: 0; height: 0; }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #333;
+      transition: .4s;
+      border-radius: 34px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 4px;
+      bottom: 4px;
+      background-color: white;
+      transition: .4s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider {
+      background-color: var(--accent);
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(26px);
+    }
+
+    /* === КАРТОШКА-РЕЖИМ (Potato Mode) === */
+    body.potato-mode {
+      background: #000 !important;
+      padding-bottom: 100px;
+    }
+
+    body.potato-mode .ambient {
+      display: none !important;
+    }
+
+    body.potato-mode header,
+    body.potato-mode .glass,
+    body.potato-mode .yt-drawer,
+    body.potato-mode .card,
+    body.potato-mode .settings-card {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      background-color: #1a0805 !important;
+      border: 1px solid #44160a !important;
+      box-shadow: none !important;
+    }
+
+    body.potato-mode *,
+    body.potato-mode *::before,
+    body.potato-mode *::after {
+      transition: none !important;
+      animation: none !important;
+      transform: none !important;
+    }
+
+    body.potato-mode .card:hover {
+      transform: none !important;
+    }
+
+    body.potato-mode .statue-placeholder {
+      background: #331109;
     }
 
     @media (max-width: 768px) {
@@ -474,7 +638,7 @@
   <header>
     <div class="brand">
       <div class="brand-mark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="white" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4V8Z"/></svg></div>
-      <div class="brand-name">VANTA</div>
+      <div class="brand-name">UCORE</div>
     </div>
 
     <div class="search-box">
@@ -483,7 +647,9 @@
     </div>
 
     <div class="header-actions">
-      <button class="user-btn" onclick="goToTop()">🔥 Топ недели</button>
+      <button class="icon-btn" onclick="toggleSettings()" aria-label="Настройки">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+      </button>
     </div>
   </header>
 
@@ -549,25 +715,68 @@
     </div>
   </div>
 
+  <!-- МОДАЛЬНОЕ ОКНО НАСТРОЕК -->
+  <div class="settings-modal" id="settingsModal">
+    <div class="settings-card">
+      <div class="settings-header">
+        <h2>Настройки</h2>
+        <button class="icon-btn" onclick="toggleSettings()" style="width:30px;height:30px;">✕</button>
+      </div>
+      <div class="settings-list">
+        <div class="setting-item">
+          <div class="setting-info">
+            <h4>🥔 Картошка-режим</h4>
+            <p>Отключает эффекты размытия и анимации для ТВ</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="potatoToggle" onchange="togglePotatoMode(this.checked)">
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
+    // Инициализация картошка-режима из памяти
+    if (localStorage.getItem('ucore-potato') === 'true') {
+      document.body.classList.add('potato-mode');
+      document.getElementById('potatoToggle').checked = true;
+    }
+
+    function togglePotatoMode(enabled) {
+      if (enabled) {
+        document.body.classList.add('potato-mode');
+        localStorage.setItem('ucore-potato', 'true');
+      } else {
+        document.body.classList.remove('potato-mode');
+        localStorage.setItem('ucore-potato', 'false');
+      }
+    }
+
+    function toggleSettings() {
+      document.getElementById('settingsModal').classList.toggle('open');
+    }
+
     // Генерация тестовых карточек
     const mockTop10 = Array.from({ length: 10 }, (_, i) => ({
       id: i + 1,
       title: `Топ ролик #${i + 1}`,
       meta: '450K просмотров • Вчера',
-      embedId: 'dQw4w9WgXcQ' // Тестовый ID (RickRoll)
+      embedId: 'dQw4w9WgXcQ' 
     }));
 
     const mockTop3 = [
-      { id: 101, title: 'Slime King: Главный хайлайт', meta: '2.1M просмотров', embedId: 'dQw4w9WgXcQ' },
-      { id: 102, title: 'Лучшее за неделю по мнению Кирилла', meta: '1.5M просмотров', embedId: 'dQw4w9WgXcQ' },
-      { id: 103, title: 'Эксклюзив: За кадром стрима', meta: '900K просмотров', embedId: 'dQw4w9WgXcQ' }
+      { id: 101, title: 'Главный хайлайт дня', meta: '2.1M просмотров', embedId: 'dQw4w9WgXcQ' },
+      { id: 102, title: 'Лучшее за неделю', meta: '1.5M просмотров', embedId: 'dQw4w9WgXcQ' },
+      { id: 103, title: 'Эксклюзив стрима', meta: '900K просмотров', embedId: 'dQw4w9WgXcQ' }
     ];
 
     function renderCards(containerId, data) {
       const container = document.getElementById(containerId);
       container.innerHTML = data.map(item => `
         <div class="card ${containerId === 'top3Grid' ? 'card-3' : ''}" onclick="playVideo('${item.embedId}')">
+          <div class="statue-placeholder">🏆</div>
           <div class="thumb"></div>
           <div class="card-info">
             <div class="card-title">${item.title}</div>
@@ -597,6 +806,7 @@
       
       let videoId = extractYoutubeId(queryOrUrl) || queryOrUrl;
 
+      // Используем nocookie для максимальной совместимости
       container.innerHTML = `
         <iframe 
           src="https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0&modestbranding=1" 
@@ -627,10 +837,6 @@
     // Управление дровером
     function toggleDrawer() {
       document.getElementById('ytDrawer').classList.toggle('open');
-    }
-
-    function goToTop() {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   </script>
 </body>
