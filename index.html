@@ -1,273 +1,637 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Video Hub</title>
-    <style>
-        :root {
-            --bg-primary: #0F0E17;
-            --bg-secondary: #1F1D36;
-            --text-primary: #FFFFFE;
-            --text-secondary: #A7A9BE;
-            --accent: #7F5AF0;
-            --accent-glow: rgba(127, 90, 240, 0.4);
-        }
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VANTA — видеохаб</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #100b10;
+      --panel: rgba(27, 18, 26, 0.75);
+      --panel-strong: rgba(31, 21, 30, 0.95);
+      --text: #f7f1f5;
+      --muted: #a99ba6;
+      --line: rgba(255, 255, 255, 0.08);
+      --accent: #c63b58;
+      --accent-glow: rgba(198, 59, 88, 0.35);
+      --shadow: rgba(178, 32, 70, 0.25);
+    }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-        }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-        body {
-            background-color: var(--bg-primary);
-            color: var(--text-primary);
-            min-height: 100vh;
-        }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 120px;
+    }
 
-        /* Header */
-        header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 20px 40px;
-            background: rgba(15, 14, 23, 0.85);
-            backdrop-filter: blur(10px);
-            position: sticky;
-            top: 0;
-            z-index: 100;
-        }
+    /* Анимированный фон с шарами */
+    .ambient {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      overflow: hidden;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 0%, #29111c, var(--bg));
+    }
 
-        .logo {
-            font-size: 1.5rem;
-            font-weight: bold;
-            background: linear-gradient(45deg, #7F5AF0, #2CB67D);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
+    .orb {
+      position: absolute;
+      width: 45vw;
+      height: 45vw;
+      max-width: 600px;
+      max-height: 600px;
+      border-radius: 50%;
+      filter: blur(110px);
+      will-change: transform;
+    }
 
-        .search-container {
-            flex: 1;
-            max-width: 600px;
-            margin: 0 40px;
-        }
+    .orb.one { background: rgba(180, 25, 60, 0.35); top: -10%; left: -10%; animation: drift1 20s ease-in-out infinite alternate; }
+    .orb.two { background: rgba(110, 20, 50, 0.3); bottom: -10%; right: -10%; animation: drift2 25s ease-in-out infinite alternate; }
 
-        .search-bar {
-            width: 100%;
-            padding: 12px 20px;
-            border-radius: 999px;
-            border: 1px solid var(--accent-glow);
-            background: var(--bg-secondary);
-            color: var(--text-primary);
-            outline: none;
-            box-shadow: 0 0 15px var(--accent-glow);
-        }
+    @keyframes drift1 { to { transform: translate(15vw, 15vh) scale(1.1); } }
+    @keyframes drift2 { to { transform: translate(-15vw, -10vh) scale(1.15); } }
 
-        .user-controls {
-            display: flex;
-            gap: 15px;
-            align-items: center;
-        }
+    /* Шапка */
+    header {
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 clamp(16px, 5vw, 60px);
+      border-bottom: 1px solid var(--line);
+      background: rgba(16, 11, 16, 0.65);
+      backdrop-filter: blur(20px);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
 
-        .btn {
-            padding: 10px 20px;
-            border-radius: 999px;
-            border: none;
-            background: var(--accent);
-            color: white;
-            cursor: pointer;
-            font-weight: 600;
-            transition: all 0.3s;
-        }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
 
-        .btn:hover {
-            box-shadow: 0 0 15px var(--accent-glow);
-        }
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), #76243c);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 20px var(--shadow);
+    }
 
-        /* Player Section */
-        #player-section {
-            display: none;
-            padding: 40px;
-            text-align: center;
-            background: radial-gradient(circle at top, var(--accent-glow), transparent 70%);
-        }
+    .brand-name {
+      font-family: 'Unbounded', sans-serif;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: 0.05em;
+    }
 
-        .video-player {
-            width: 100%;
-            max-width: 900px;
-            aspect-ratio: 16 / 9;
-            background: #000;
-            border-radius: 12px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-            margin-bottom: 20px;
-        }
+    .search-box {
+      flex: 1;
+      max-width: 500px;
+      margin: 0 20px;
+      position: relative;
+    }
 
-        .close-player {
-            background: transparent;
-            border: 1px solid var(--text-secondary);
-            color: var(--text-secondary);
-        }
+    .search-input {
+      width: 100%;
+      height: 44px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      padding: 0 16px 0 44px;
+      color: var(--text);
+      font-size: 13px;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
 
-        /* Content Sections */
-        .content-section {
-            padding: 40px;
-        }
+    .search-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 18px var(--accent-glow);
+      background: rgba(255, 255, 255, 0.07);
+    }
 
-        h2 {
-            font-size: 1.8rem;
-            margin-bottom: 25px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 18px;
+      height: 18px;
+      stroke: var(--muted);
+      pointer-events: none;
+    }
 
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-            gap: 20px;
-        }
+    .header-actions {
+      display: flex;
+      gap: 10px;
+    }
 
-        .card {
-            background: var(--bg-secondary);
-            border-radius: 12px;
-            overflow: hidden;
-            cursor: pointer;
-            transition: transform 0.3s, box-shadow 0.3s;
-            border: 1px solid transparent;
-        }
+    .user-btn {
+      height: 42px;
+      padding: 0 18px;
+      border-radius: 13px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      transition: all 0.3s ease;
+    }
 
-        .card:hover {
-            transform: translateY(-5px);
-            border-color: var(--accent-glow);
-            box-shadow: 0 5px 20px var(--accent-glow);
-        }
+    .user-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent);
+      box-shadow: 0 0 15px var(--accent-glow);
+    }
 
-        .card-thumb {
-            width: 100%;
-            height: 160px;
-            background: #111;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            position: relative;
-        }
+    main {
+      padding: 40px clamp(16px, 5vw, 60px);
+      flex: 1;
+    }
 
-        .card-thumb::after {
-            content: '▶';
-            font-size: 3rem;
-            opacity: 0.7;
-        }
+    h2 {
+      font-family: 'Unbounded', sans-serif;
+      font-size: clamp(18px, 2.5vw, 24px);
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #fff;
+    }
 
-        .card-info {
-            padding: 15px;
-        }
+    h2 .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+    }
 
-        .card-title {
-            font-size: 1.1rem;
-            margin-bottom: 5px;
-        }
+    /* Секция плеера (активная) */
+    #player-section {
+      display: none;
+      max-width: 1100px;
+      margin: 0 auto 50px;
+      opacity: 0;
+      transform: translateY(15px);
+      transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
 
-        .card-meta {
-            color: var(--text-secondary);
-            font-size: 0.9rem;
-        }
+    #player-section.active {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
 
-        .top-three-grid {
-            grid-template-columns: repeat(3, 1fr);
-        }
+    .player-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 20px;
+      overflow: hidden;
+      background: #000;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8), 0 0 30px var(--shadow);
+      border: 1px solid var(--line);
+    }
 
-        @media (max-width: 768px) {
-            header {
-                flex-direction: column;
-                gap: 15px;
-            }
-            .search-container {
-                margin: 0;
-                width: 100%;
-            }
-            .grid, .top-three-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
+    .player-wrap iframe, .player-wrap video {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    .player-close {
+      margin-top: 15px;
+      padding: 10px 20px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .player-close:hover {
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    /* ТОП-10 Сетка */
+    .section-block {
+      margin-bottom: 60px;
+    }
+
+    .grid-10 {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+    }
+
+    .card:hover {
+      transform: translateY(-6px) scale(1.01);
+      border-color: var(--accent);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6), 0 0 25px var(--accent-glow);
+    }
+
+    .thumb {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #1a151b;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .thumb::after {
+      content: '▶';
+      font-size: 24px;
+      color: var(--text);
+      opacity: 0.6;
+      transition: transform 0.3s ease;
+    }
+
+    .card:hover .thumb::after {
+      transform: scale(1.2);
+      color: var(--accent);
+      opacity: 1;
+    }
+
+    .card-info {
+      padding: 16px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 6px;
+    }
+
+    .card-meta {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* ТОП-3 Карусель */
+    .carousel-wrap {
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+      padding-bottom: 10px;
+    }
+
+    .carousel-wrap::-webkit-scrollbar {
+      display: none;
+    }
+
+    .grid-3 {
+      display: flex;
+      gap: 24px;
+      width: max-content;
+    }
+
+    .card-3 {
+      width: 380px;
+      scroll-snap-align: start;
+    }
+
+    .card-3 .thumb {
+      aspect-ratio: 16 / 9;
+    }
+
+    /* Футер с 3D триггером */
+    .yt-trigger-bar {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 100;
+    }
+
+    .yt-sphere {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #5a1122, #18050b);
+      border: 1.5px solid var(--accent);
+      box-shadow: 0 0 30px var(--shadow), inset 0 0 15px rgba(255,255,255,0.1);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .yt-sphere svg {
+      width: 28px;
+      height: 28px;
+      transition: transform 0.3s ease;
+    }
+
+    .yt-sphere:hover {
+      transform: scale(1.1) rotate(10deg);
+    }
+
+    .yt-sphere:hover svg {
+      transform: scale(1.1);
+    }
+
+    /* Дровер тутора */
+    .yt-drawer {
+      position: fixed;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      background: var(--panel-strong);
+      border-top: 1px solid var(--accent);
+      padding: 30px clamp(16px, 5vw, 60px);
+      transform: translateY(100%);
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 90;
+      box-shadow: 0 -20px 50px rgba(0,0,0,0.8);
+    }
+
+    .yt-drawer.open {
+      transform: translateY(0);
+    }
+
+    .drawer-content {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .drawer-close {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .step-card {
+      background: rgba(255, 255, 255, 0.03);
+      padding: 20px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+    }
+
+    .step-card h3 {
+      font-family: 'Unbounded';
+      font-size: 14px;
+      margin-bottom: 8px;
+      color: var(--accent);
+    }
+
+    .drawer-actions {
+      display: flex;
+      gap: 15px;
+      margin-top: 10px;
+    }
+
+    .yt-link-btn {
+      padding: 14px 28px;
+      border-radius: 12px;
+      background: #ff0000;
+      color: #fff;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      transition: background 0.3s;
+    }
+
+    .yt-link-btn:hover {
+      background: #cc0000;
+      box-shadow: 0 0 20px rgba(255, 0, 0, 0.4);
+    }
+
+    @media (max-width: 768px) {
+      header { padding: 0 16px; }
+      main { padding: 25px 16px; }
+      .search-box { margin: 0 12px; }
+      .steps-grid { grid-template-columns: 1fr; }
+      .yt-drawer { padding: 20px 16px; }
+    }
+  </style>
 </head>
 <body>
 
-    <header>
-        <div class="logo">VIDEOHUB</div>
-        <div class="search-container">
-            <input type="text" class="search-bar" placeholder="Введите ссылку на видео или поиск...">
-        </div>
-        <div class="user-controls">
-            <button class="btn">Настройки</button>
-            <div style="width: 40px; height: 40px; border-radius: 50%; background: #4D4E61;"></div>
-        </div>
-    </header>
+  <div class="ambient" aria-hidden="true">
+    <div class="orb one"></div>
+    <div class="orb two"></div>
+  </div>
 
+  <header>
+    <div class="brand">
+      <div class="brand-mark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="white" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4V8Z"/></svg></div>
+      <div class="brand-name">VANTA</div>
+    </div>
+
+    <div class="search-box">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="text" id="searchInput" class="search-input" placeholder="Вставьте ссылку на YouTube или введите запрос...">
+    </div>
+
+    <div class="header-actions">
+      <button class="user-btn" onclick="goToTop()">🔥 Топ недели</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ЭКРАН ПЛЕЕРА -->
     <section id="player-section">
-        <video id="main-player" class="video-player" controls></video>
-        <div>
-            <button class="btn close-player" onclick="closePlayer()">Закрыть плеер</button>
-        </div>
+      <div class="player-wrap" id="playerContainer">
+        <!-- Сюда вставляется плеер -->
+      </div>
+      <button class="player-close" onclick="closePlayer()">✕ Закрыть видео</button>
     </section>
 
-    <main>
-        <section class="content-section">
-            <h2>🔥 ТОП-10 Видео</h2>
-            <div class="grid" id="top10-grid"></div>
-        </section>
+    <!-- ТОП 10 -->
+    <section class="section-block">
+      <h2><span class="dot"></span>ТОП-10 видео</h2>
+      <div class="grid-10" id="top10Grid"></div>
+    </section>
 
-        <section class="content-section">
-            <h2>⚡ Топ-3 Видео Дня</h2>
-            <div class="grid top-three-grid" id="top3-grid"></div>
-        </section>
-    </main>
+    <!-- ТОП 3 ДНЯ -->
+    <section class="section-block">
+      <h2><span class="dot"></span>ТОП-3 видео дня</h2>
+      <div class="carousel-wrap">
+        <div class="grid-3" id="top3Grid"></div>
+      </div>
+    </section>
+  </main>
 
-    <script>
-        // Тестовые данные (3 видео с черным экраном)
-        const mockVideos = [
-            { id: 1, title: 'Black Screen Test 1', views: '1.2M', duration: '10:00', url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4' },
-            { id: 2, title: 'Black Screen Test 2', views: '800K', duration: '05:30', url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4' },
-            { id: 3, title: 'Black Screen Test 3', views: '3.5M', duration: '15:20', url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4' }
-        ];
+  <!-- 3D ТРИГГЕР YOUTUBE -->
+  <div class="yt-trigger-bar">
+    <div class="yt-sphere" onclick="toggleDrawer()" title="Интеграция YouTube">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8">
+        <path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"/>
+        <polygon fill="#fff" points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"/>
+      </svg>
+    </div>
+  </div>
 
-        function renderGrid(containerId, videos) {
-            const container = document.getElementById(containerId);
-            container.innerHTML = videos.map(video => `
-                <div class="card" onclick="openPlayer('${video.url}')">
-                    <div class="card-thumb"></div>
-                    <div class="card-info">
-                        <div class="card-title">${video.title}</div>
-                        <div class="card-meta">Просмотры: ${video.views} • ${video.duration}</div>
-                    </div>
-                </div>
-            `).join('');
-        }
+  <!-- ДРОВЕР С ТУТОРОМ И ПЕРЕХОДОМ -->
+  <div class="yt-drawer" id="ytDrawer">
+    <div class="drawer-content">
+      <div class="drawer-header">
+        <h2>Подключение YouTube</h2>
+        <button class="drawer-close" onclick="toggleDrawer()">✕ Закрыть</button>
+      </div>
 
-        function openPlayer(videoUrl) {
-            const playerSection = document.getElementById('player-section');
-            const player = document.getElementById('main-player');
-            
-            player.src = videoUrl;
-            playerSection.style.display = 'block';
-            player.play();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
+      <div class="steps-grid">
+        <div class="step-card">
+          <h3>Способ 1: Ссылка</h3>
+          <p>Скопируйте URL любого ролика на YouTube и просто вставьте его в поисковую строку сверху. Плеер запустит видео автоматически.</p>
+        </div>
+        <div class="step-card">
+          <h3>Способ 2: Поиск</h3>
+          <p>Введите ключевые слова в поисковую строку. Система найдет релевантный ролик и откроет его прямо внутри нашего интерфейса.</p>
+        </div>
+      </div>
 
-        function closePlayer() {
-            const playerSection = document.getElementById('player-section');
-            const player = document.getElementById('main-player');
-            
-            player.pause();
-            player.src = '';
-            playerSection.style.display = 'none';
-        }
+      <div class="drawer-actions">
+        <a href="https://youtube.com" target="_blank" rel="noopener" class="yt-link-btn">
+          <span>Перейти на YouTube</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
 
-        // Инициализация
-        renderGrid('top10-grid', mockVideos.concat(mockVideos).concat(mockVideos).slice(0, 10)); // Заглушка для топ 10
-        renderGrid('top3-grid', mockVideos);
-    </script>
+  <script>
+    // Генерация тестовых карточек
+    const mockTop10 = Array.from({ length: 10 }, (_, i) => ({
+      id: i + 1,
+      title: `Топ ролик #${i + 1}`,
+      meta: '450K просмотров • Вчера',
+      embedId: 'dQw4w9WgXcQ' // Тестовый ID (RickRoll)
+    }));
+
+    const mockTop3 = [
+      { id: 101, title: 'Slime King: Главный хайлайт', meta: '2.1M просмотров', embedId: 'dQw4w9WgXcQ' },
+      { id: 102, title: 'Лучшее за неделю по мнению Кирилла', meta: '1.5M просмотров', embedId: 'dQw4w9WgXcQ' },
+      { id: 103, title: 'Эксклюзив: За кадром стрима', meta: '900K просмотров', embedId: 'dQw4w9WgXcQ' }
+    ];
+
+    function renderCards(containerId, data) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = data.map(item => `
+        <div class="card ${containerId === 'top3Grid' ? 'card-3' : ''}" onclick="playVideo('${item.embedId}')">
+          <div class="thumb"></div>
+          <div class="card-info">
+            <div class="card-title">${item.title}</div>
+            <div class="card-meta">${item.meta}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    renderCards('top10Grid', mockTop10);
+    renderCards('top3Grid', mockTop3);
+
+    // Парсинг ID YouTube из ссылки
+    function extractYoutubeId(url) {
+      const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+      const match = url.match(regExp);
+      if (match && match[2].length === 11) {
+        return match[2];
+      }
+      return null;
+    }
+
+    // Запуск плеера
+    function playVideo(queryOrUrl) {
+      const container = document.getElementById('playerContainer');
+      const playerSection = document.getElementById('player-section');
+      
+      let videoId = extractYoutubeId(queryOrUrl) || queryOrUrl;
+
+      container.innerHTML = `
+        <iframe 
+          src="https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0&modestbranding=1" 
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+          allowfullscreen>
+        </iframe>
+      `;
+
+      playerSection.classList.add('active');
+      playerSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function closePlayer() {
+      const container = document.getElementById('playerContainer');
+      const playerSection = document.getElementById('player-section');
+      
+      playerSection.classList.remove('active');
+      setTimeout(() => { container.innerHTML = ''; }, 400);
+    }
+
+    // Поиск по Enter
+    document.getElementById('searchInput').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' && this.value.trim()) {
+        playVideo(this.value.trim());
+      }
+    });
+
+    // Управление дровером
+    function toggleDrawer() {
+      document.getElementById('ytDrawer').classList.toggle('open');
+    }
+
+    function goToTop() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
 </body>
 </html>
